@@ -1,9 +1,10 @@
 $ErrorActionPreference = "Stop"
 
-$env:PATH = "D:\msys2\mingw64\bin;$env:PATH"
-$env:QT_PLUGIN_PATH = "D:\msys2\mingw64\share\qt6\plugins"
-$exe = Join-Path $env:TEMP "food-delivery-build\FoodDelivery.exe"
+. (Join-Path $PSScriptRoot "scripts\qt-env.ps1")
+$null = Set-QtEnvironment
+Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
+$exe = Join-Path (Get-BuildDir $PSScriptRoot) "FoodDelivery.exe"
 if (-not (Test-Path -LiteralPath $exe)) {
-    Write-Error "尚未构建，请先运行 .\build.ps1"
+    Write-Error "Not built yet. Run .\build.ps1 first."
 }
 & $exe

@@ -5,11 +5,12 @@
 - C++17
 - Qt 6（Widgets、Sql、Test）
 - CMake 3.21+
-- MSYS2 / MinGW-w64（本机 Qt 位于 `D:/msys2/mingw64`）
+- MSYS2 / MinGW-w64 + Qt 6
+- 脚本通过 `qmake6 -query QT_INSTALL_PREFIX` 自动定位 Qt；找不到时请设置环境变量 `QT_ROOT`
 
 ## 构建
 
-源码路径包含中文时，Qt 的 moc 在源码目录内生成构建文件可能失败，因此脚本会把构建目录放到 `%TEMP%\food-delivery-build`（纯 ASCII 路径）。
+源码路径包含中文时，Qt 的 moc 在源码目录内生成构建文件可能失败，因此脚本默认把构建目录放到系统临时目录下的 `food-delivery-build-<源路径哈希>`（纯 ASCII 路径，不同源码副本不会共用同一个 CMake 缓存）。可以通过 `BUILD_DIR` 环境变量覆盖。
 
 ```powershell
 .\build.ps1

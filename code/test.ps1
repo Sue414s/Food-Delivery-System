@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$env:PATH = "D:\msys2\mingw64\bin;$env:PATH"
-$env:QT_PLUGIN_PATH = "D:\msys2\mingw64\share\qt6\plugins"
+. (Join-Path $PSScriptRoot "scripts\qt-env.ps1")
+$null = Set-QtEnvironment
 $env:QT_QPA_PLATFORM = "offscreen"
-$build = Join-Path $env:TEMP "food-delivery-build"
+$build = Get-BuildDir $PSScriptRoot
 ctest --test-dir $build --output-on-failure

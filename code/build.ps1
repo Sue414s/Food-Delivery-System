@@ -1,8 +1,11 @@
 $ErrorActionPreference = "Stop"
 
-$build = Join-Path $env:TEMP "food-delivery-build"
+. (Join-Path $PSScriptRoot "scripts\qt-env.ps1")
+$qtRoot = Get-QtRoot
+$build = Get-BuildDir $PSScriptRoot
+
 cmake -S $PSScriptRoot -B $build -G Ninja `
-    -DCMAKE_PREFIX_PATH=D:/msys2/mingw64 `
+    "-DCMAKE_PREFIX_PATH=$qtRoot" `
     -DCMAKE_BUILD_TYPE=Debug
 cmake --build $build
-Write-Host "Built: $build\FoodDelivery.exe"
+Write-Host "Built: $(Join-Path $build 'FoodDelivery.exe')"
