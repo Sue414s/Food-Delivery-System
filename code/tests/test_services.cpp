@@ -260,6 +260,47 @@ private slots:
         QVERIFY(orders.orderById(second.id).status == OrderStatus::Refunded);
     }
 
+    void cannotAcceptTwice()
+    {
+        User customer = login(QStringLiteral("13800000002"), QStringLiteral("customer123"));
+        User merchant = login(QStringLiteral("13800000001"), QStringLiteral("merchant123"));
+        Order order = placeOrder(customer.id, storeId(), firstDishId(), 1);
+        QString error;
+        OrderService orders;
+        QVERIFY2(orders.acceptOrder(merchant.id, order.id, error), qPrintable(error));
+        QVERIFY(!orders.acceptOrder(merchant.id, order.id, error));
+    }
+
+    void cannotCancelAfterAccept()
+    {
+        User customer = login(QStringLiteral("13800000002"), QStringLiteral("customer123"));
+        User merchant = login(QStringLiteral("13800000001"), QStringLiteral("merchant123"));
+        Order order = placeOrder(customer.id, storeId(), firstDishId(), 1);
+        QString error;
+        OrderService orders;
+        QVERIFY2(orders.acceptOrder(merchant.id, order.id, error), qPrintable(error));
+        QVERIFY(!orders.cancelOrder(customer.id, order.id, QStringLiteral("测试取消"), error));
+    }
+
+    void cannotConfirmBeforeDelivered()
+    {
+        User customer = login(QStringLiteral("13800000002"), QStringLiteral("customer123"));
+        Order order = placeOrder(customer.id, storeId(), firstDishId(), 1);
+        QString error;
+        OrderService orders;
+        QVERIFY(!orders.confirmReceipt(customer.id, order.id, error));
+    }
+
+    void wrongMerchantCannotAccept()
+    {
+        User customer = login(QStringLiteral("13800000002"), QStringLiteral("customer123"));
+        User otherMerchant = login(QStringLiteral("13800000004"), QStringLiteral("merchant123"));
+        Order order = placeOrder(customer.id, storeId(), firstDishId(), 1);
+        QString error;
+        OrderService orders;
+        QVERIFY(!orders.acceptOrder(otherMerchant.id, order.id, error));
+    }
+
     void statsAndLogs()
     {
         StatsService stats;

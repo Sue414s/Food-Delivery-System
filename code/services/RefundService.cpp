@@ -39,6 +39,14 @@ RefundRequest RefundService::readRefund(const QSqlQuery &query)
 
 bool RefundService::reviewerOwnsRefund(int reviewerId, Role role, int orderId)
 {
+    QSqlQuery roleQuery(DatabaseManager::instance().db());
+    roleQuery.prepare(QStringLiteral("SELECT role, status FROM users WHERE id = ?"));
+    roleQuery.addBindValue(reviewerId);
+    if (!roleQuery.exec() || !roleQuery.next()
+        || roleQuery.value(1).toString() != QStringLiteral("ACTIVE")
+        || roleFromString(roleQuery.value(0).toString()) != role) {
+        return false;
+    }
     if (role == Role::Admin) {
         return true;
     }
